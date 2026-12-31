@@ -77,7 +77,7 @@ export default function EditableBrief({
                   : 'text-[#38240D] dark:text-[#FDFBD4]'
               }`}
             />
-            <div className="flex items-center justify-end gap-3">
+            <div className="no-print flex items-center justify-end gap-3">
               {line.edited && (
                 <span className="font-mono-label text-[10px] font-semibold uppercase tracking-widest text-[#C05800]">
                   EDITED

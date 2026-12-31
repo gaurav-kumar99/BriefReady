@@ -178,7 +178,9 @@ export default function App() {
       setBriefLines(buildInitialBriefLines(nextPoints));
       setCheckedDeliverables({});
       setQuestionDrafts({});
+      setReplyText('');
       setReplyAnalysis(null);
+      setReplyHistory([]);
       setReplyError('');
       setUsedModel(data.model || '');
     } catch (err) {
@@ -241,6 +243,9 @@ export default function App() {
   }
 
   function handleAcceptResolved(item) {
+    const isVerified = Boolean(item.quote) && !item.quoteUnverified;
+    const nextLabel = isVerified ? STATUS.CONFIRMED : STATUS.UNCLEAR;
+
     setPoints((prev) => {
       const idx =
         item.targetIndex >= 0 && item.targetIndex < prev.length
@@ -252,11 +257,11 @@ export default function App() {
           i === idx
             ? {
                 ...p,
-                label: STATUS.CONFIRMED,
+                label: nextLabel,
                 text: item.text,
-                quote: item.quote,
-                quoteUnverified: Boolean(item.quoteUnverified),
-                question: '',
+                quote: item.quote || '',
+                quoteUnverified: !isVerified,
+                question: isVerified ? '' : item.warning || 'Quote could not be verified — please check.',
               }
             : p
         );
@@ -267,19 +272,25 @@ export default function App() {
         {
           category: item.category,
           text: item.text,
-          label: STATUS.CONFIRMED,
-          quote: item.quote,
-          quoteUnverified: Boolean(item.quoteUnverified),
-          question: '',
+          label: nextLabel,
+          quote: item.quote || '',
+          quoteUnverified: !isVerified,
+          question: isVerified ? '' : item.warning || 'Quote could not be verified — please check.',
           priority: item.priority || 2,
           options: [],
         },
       ];
     });
 
-    setBriefLines((prev) => syncBriefLineForConfirmed(prev, item.category, item.text));
+    if (nextLabel === STATUS.CONFIRMED) {
+      setBriefLines((prev) => syncBriefLineForConfirmed(prev, item.category, item.text));
+    }
     setReplyHistory((prev) => [
-      { action: `Accepted "${item.category}"`, text: item.text, at: new Date().toLocaleTimeString() },
+      {
+        action: `Accepted "${item.category}" as ${nextLabel}`,
+        text: item.text,
+        at: new Date().toLocaleTimeString(),
+      },
       ...prev,
     ]);
     setReplyAnalysis((prev) =>
@@ -338,24 +349,31 @@ export default function App() {
   }
 
   function handleAddNewReplyPoint(item, targetLabel) {
+    const isVerified = Boolean(item.quote) && !item.quoteUnverified;
+    const effectiveLabel =
+      targetLabel === STATUS.CONFIRMED && !isVerified ? STATUS.UNCLEAR : targetLabel;
+
     const newPoint = {
       category: item.category,
       text: item.text,
-      label: targetLabel,
-      quote: item.quote,
-      quoteUnverified: Boolean(item.quoteUnverified),
-      question: targetLabel === STATUS.CONFIRMED ? '' : item.question || 'Please confirm this new requirement.',
+      label: effectiveLabel,
+      quote: item.quote || '',
+      quoteUnverified: !isVerified,
+      question:
+        effectiveLabel === STATUS.CONFIRMED
+          ? ''
+          : item.question || 'Please confirm this new requirement.',
       priority: item.priority || 2,
       options: item.options || [],
     };
 
     setPoints((prev) => [...prev, newPoint]);
-    if (targetLabel === STATUS.CONFIRMED) {
+    if (effectiveLabel === STATUS.CONFIRMED) {
       setBriefLines((prev) => syncBriefLineForConfirmed(prev, item.category, item.text));
     }
     setReplyHistory((prev) => [
       {
-        action: `Added "${item.category}" as ${targetLabel}`,
+        action: `Added "${item.category}" as ${effectiveLabel}`,
         text: item.text,
         at: new Date().toLocaleTimeString(),
       },

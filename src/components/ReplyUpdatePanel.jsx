@@ -230,8 +230,10 @@ export default function ReplyUpdatePanel({
                         <div className="flex flex-wrap gap-2 pt-1">
                           <button
                             type="button"
+                            disabled={item.quoteUnverified}
+                            title={item.quoteUnverified ? 'Unverified quotes cannot be added as Confirmed' : undefined}
                             onClick={() => onAddNewPoint(item, STATUS.CONFIRMED)}
-                            className="rounded-sm bg-emerald-700 px-3 py-1 text-xs font-semibold text-white transition hover:bg-emerald-800 focus:outline-none focus:ring-2 focus:ring-[#C05800]"
+                            className="rounded-sm bg-emerald-700 px-3 py-1 text-xs font-semibold text-white transition hover:bg-emerald-800 disabled:cursor-not-allowed disabled:opacity-40 focus:outline-none focus:ring-2 focus:ring-[#C05800]"
                           >
                             Add as Confirmed
                           </button>

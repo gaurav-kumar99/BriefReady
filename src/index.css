@@ -29,7 +29,6 @@ body {
   }
 
   .no-print,
-  button,
   textarea,
   [role="tablist"] {
     display: none !important;
