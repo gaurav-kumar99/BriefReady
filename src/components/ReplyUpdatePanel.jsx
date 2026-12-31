@@ -1,5 +1,5 @@
 import { MAX_REQUEST_LENGTH, STATUS } from '../constants/briefConstants.js';
-import { getSampleReplyForRequest } from '../utils/briefHelpers.js';
+import { detectNonEnglishText, getSampleReplyForRequest } from '../utils/briefHelpers.js';
 import StatusBadge from './StatusBadge.jsx';
 
 export default function ReplyUpdatePanel({
@@ -19,6 +19,7 @@ export default function ReplyUpdatePanel({
   replyHistory,
 }) {
   const sampleReply = getSampleReplyForRequest(originalRequest);
+  const hasNonEnglishReply = detectNonEnglishText(replyText);
 
   return (
     <section className="no-print border-b border-[#38240D]/15 pb-8 dark:border-[#FDFBD4]/15">
@@ -67,6 +68,15 @@ export default function ReplyUpdatePanel({
               aria-label="Client Follow-up Reply"
               className="w-full resize-y border-0 border-b border-[#38240D]/15 bg-transparent px-0 py-2 text-sm text-[#38240D] placeholder:text-[#713600]/65 focus:border-[#C05800] focus:outline-none dark:border-[#FDFBD4]/15 dark:text-[#FDFBD4] dark:placeholder:text-[#FDFBD4]/50"
             />
+
+            {hasNonEnglishReply && (
+              <p
+                role="status"
+                className="border-l-2 border-amber-600 pl-3 text-xs leading-relaxed text-[#713600] dark:border-amber-400 dark:text-[#FDFBD4]/85"
+              >
+                Non-English / non-ASCII script detected in reply — localization and quote-matching edge cases may occur.
+              </p>
+            )}
 
             <div className="flex justify-end">
               <button

@@ -11,23 +11,93 @@ function escapeRegExp(str) {
   return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
+function normalizeWithIndexMap(str) {
+  const normChars = [];
+  const origStarts = [];
+  const origEnds = [];
+
+  for (let i = 0; i < str.length; ) {
+    const cp = str.codePointAt(i);
+    let end = i + (cp > 0xffff ? 2 : 1);
+
+    while (end < str.length) {
+      const nextCp = str.codePointAt(end);
+      const nextChar = String.fromCodePoint(nextCp);
+      if (!/^\p{M}$/u.test(nextChar)) break;
+      end += nextCp > 0xffff ? 2 : 1;
+    }
+
+    let seg = str.slice(i, end).normalize('NFC');
+    seg = seg
+      .replace(/[\u2018\u2019\u201A]/g, "'")
+      .replace(/[\u201C\u201D\u201E]/g, '"')
+      .replace(/[\u2013\u2014\u2212]/g, '-')
+      .replace(/[\u00A0\u2000-\u200A\u202F\u205F\u3000]/g, ' ');
+
+    for (let k = 0; k < seg.length; k++) {
+      normChars.push(seg[k]);
+      origStarts.push(i);
+      origEnds.push(end);
+    }
+
+    i = end;
+  }
+
+  return {
+    norm: normChars.join(''),
+    origStarts,
+    origEnds,
+  };
+}
+
 /**
  * Finds the start/end range of `quote` inside `text`, ignoring case and extra
- * whitespace while requiring the quoted words in the exact same order.
+ * whitespace (including Unicode letters, combining marks, and smart punctuation)
+ * while requiring the quoted words in the exact same order.
  */
 export function findQuoteMatch(text, quote) {
   if (!text || !quote) return null;
   const tokens = quote.trim().split(/\s+/).filter(Boolean);
   if (tokens.length === 0) return null;
 
-  const pattern = new RegExp(`(${tokens.map(escapeRegExp).join('\\s+')})`, 'i');
+  const pattern = new RegExp(`(${tokens.map(escapeRegExp).join('\\s+')})`, 'iu');
   const match = text.match(pattern);
-  if (!match || match.index === undefined) return null;
+  if (match && match.index !== undefined) {
+    return {
+      start: match.index,
+      end: match.index + match[0].length,
+    };
+  }
+
+  const { norm: normText, origStarts, origEnds } = normalizeWithIndexMap(text);
+  const { norm: normQuote } = normalizeWithIndexMap(quote);
+  const normTokens = normQuote.trim().split(/\s+/).filter(Boolean);
+  if (normTokens.length === 0) return null;
+
+  const normPattern = new RegExp(`(${normTokens.map(escapeRegExp).join('\\s+')})`, 'iu');
+  const normMatch = normText.match(normPattern);
+  if (!normMatch || normMatch.index === undefined || normMatch[0].length === 0) {
+    return null;
+  }
 
   return {
-    start: match.index,
-    end: match.index + match[0].length,
+    start: origStarts[normMatch.index],
+    end: origEnds[normMatch.index + normMatch[0].length - 1],
   };
+}
+
+/**
+ * Returns true when `text` contains non-ASCII Unicode letters (non-English
+ * scripts or accented characters), ignoring standard English smart punctuation.
+ */
+export function detectNonEnglishText(text) {
+  if (typeof text !== 'string' || !text.trim()) return false;
+  for (const ch of text) {
+    if (ch.codePointAt(0) > 127 && /\p{L}/u.test(ch)) {
+      return true;
+    }
+  }
+  return false;
 }
 
 export function buildInitialBriefLines(points) {

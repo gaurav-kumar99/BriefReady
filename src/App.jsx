@@ -31,6 +31,7 @@ export default function App() {
   const [theme, setTheme] = useState(() => loadSavedTheme());
 
   const [requestText, setRequestText] = useState(saved?.requestText || '');
+  const [attachments, setAttachments] = useState([]);
   const [analyzedRequest, setAnalyzedRequest] = useState(saved?.analyzedRequest || '');
   const [points, setPoints] = useState(Array.isArray(saved?.points) ? saved.points : []);
   const [selectedPointIndex, setSelectedPointIndex] = useState(null);
@@ -140,8 +141,8 @@ export default function App() {
     e.preventDefault();
     const trimmed = requestText.trim();
 
-    if (!trimmed) {
-      setError('Please enter a client project request before analyzing.');
+    if (!trimmed && attachments.length === 0) {
+      setError('Please enter a client project request or attach a supported file before analyzing.');
       return;
     }
 
@@ -158,7 +159,10 @@ export default function App() {
       const res = await fetch('/api/analyze', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ request: trimmed }),
+        body: JSON.stringify({
+          request: trimmed,
+          attachments: attachments.map(({ name, mimeType, data }) => ({ name, mimeType, data })),
+        }),
       });
 
       let data = {};
@@ -386,6 +390,7 @@ export default function App() {
 
   function handleClear() {
     setRequestText('');
+    setAttachments([]);
     setAnalyzedRequest('');
     setPoints([]);
     setSelectedPointIndex(null);
@@ -435,7 +440,7 @@ export default function App() {
     URL.revokeObjectURL(url);
   }
 
-  const hasWork = Boolean(requestText || points.length > 0);
+  const hasWork = Boolean(requestText || attachments.length > 0 || points.length > 0);
   const showSection = (section) => activeTab === 'all' || activeTab === section;
 
   return (
@@ -456,6 +461,14 @@ export default function App() {
               setSelectedPointIndex(null);
               if (error) setError('');
             }}
+            attachments={attachments}
+            onAddAttachment={(att) => {
+              setAttachments((prev) => [...prev, att]);
+              if (error) setError('');
+            }}
+            onRemoveAttachment={(id) =>
+              setAttachments((prev) => prev.filter((att) => att.id !== id))
+            }
             onSelectSample={(text) => {
               setRequestText(text);
               setSelectedPointIndex(null);
