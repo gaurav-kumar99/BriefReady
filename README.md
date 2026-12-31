@@ -197,5 +197,9 @@ BriefReady/
 - **AI Disclosures:**
   - Built and refined with AI assistance (**Claude**, **Antigravity**, and **Gemini**).
   - Verified via manual end-to-end testing and production build checks (`npm run build`); no automated test suite or fabricated user feedback is claimed.
+- **Limitations & Scope (What Does NOT Work Yet):**
+  - **Non-English languages:** Adds prompt/localization edge cases and quote-matching quirks that weren't part of the core English MVP test set.
+  - **Media & attachments (voice notes, images, PDFs):** Multimodal parsing increases latency, token cost, and misread-text risk compared to plain pasted text.
+  - **Automated benchmark & external user-study metrics:** Not claimed because manual smoke tests were run rather than a formal eval harness or external study.
 - **License:**
   - Licensed under the **MIT License** — see [LICENSE](LICENSE).
