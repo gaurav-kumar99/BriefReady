@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 const MAX_REQUEST_LENGTH = 5000;
 const STORAGE_KEY = 'briefready_state_v1';
@@ -255,6 +255,18 @@ export default function App() {
   const [error, setError] = useState('');
   const [copiedTarget, setCopiedTarget] = useState('');
   const [activeTab, setActiveTab] = useState('all');
+
+  const quoteViewerRef = useRef(null);
+
+  function handleSelectPoint(index) {
+    const nextIndex = selectedPointIndex === index ? null : index;
+    setSelectedPointIndex(nextIndex);
+    if (nextIndex !== null) {
+      requestAnimationFrame(() => {
+        quoteViewerRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      });
+    }
+  }
 
   useEffect(() => {
     const root = document.documentElement;
@@ -917,6 +929,7 @@ export default function App() {
             {/* Highlighted Quote Viewer */}
             {analyzedRequest && (
               <section
+                ref={quoteViewerRef}
                 aria-label="Highlighted quote in original request"
                 className={`space-y-2.5 rounded-xl border p-4 shadow-[0_1px_2px_rgba(20,22,26,0.04)] transition ${
                   selectedPoint
@@ -1345,7 +1358,7 @@ export default function App() {
                           </div>
                           <ul className="space-y-1 text-xs text-[#4f5053] dark:text-[#c8c4bc]">
                             {replyHistory.slice(0, 5).map((entry, idx) => (
-                              <li key={idx}>
+                              <li key={`${entry.at}-${idx}`}>
                                 <span className="font-medium text-[#14161a] dark:text-[#f2eee6]">
                                   {entry.action}
                                 </span>{' '}
@@ -1379,7 +1392,7 @@ export default function App() {
                             key={`${point.category}-${index}`}
                             type="button"
                             aria-pressed={isSelected}
-                            onClick={() => setSelectedPointIndex(isSelected ? null : index)}
+                            onClick={() => handleSelectPoint(index)}
                             className={`w-full space-y-2.5 rounded-xl border p-4 text-left transition focus:outline-none focus:ring-2 focus:ring-[#ff5a36] focus:ring-offset-2 focus:ring-offset-[#faf8f4] dark:focus:ring-offset-[#1b1e23] ${
                               isSelected
                                 ? 'border-[#ff5a36] bg-white ring-1 ring-[#ff5a36] dark:bg-[#14161a]'
