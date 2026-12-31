@@ -614,28 +614,6 @@ export default function App() {
           </div>
         </div>
       </main>
-
-      <footer className="no-print mx-auto max-w-7xl border-t border-[#38240D]/15 px-4 py-6 sm:px-6 dark:border-[#FDFBD4]/15">
-        <div className="space-y-2 text-xs text-[#713600]/75 dark:text-[#FDFBD4]/60">
-          <h2 className="font-mono-label text-[11px] font-medium uppercase tracking-widest text-[#713600] dark:text-[#FDFBD4]/85">
-            Limitations &amp; Scope · What does NOT work yet
-          </h2>
-          <ul className="list-disc space-y-1 pl-4 leading-relaxed">
-            <li>
-              <span className="font-medium text-[#38240D] dark:text-[#FDFBD4]">Non-English languages:</span>{' '}
-              Adds prompt/localization edge cases and quote-matching quirks that weren&apos;t part of the core English MVP test set.
-            </li>
-            <li>
-              <span className="font-medium text-[#38240D] dark:text-[#FDFBD4]">Media &amp; attachments (voice notes, images, PDFs):</span>{' '}
-              Multimodal parsing increases latency, token cost, and misread-text risk compared to plain pasted text.
-            </li>
-            <li>
-              <span className="font-medium text-[#38240D] dark:text-[#FDFBD4]">Automated benchmark &amp; external user-study metrics:</span>{' '}
-              Not claimed because manual smoke tests were run rather than a formal eval harness or external study.
-            </li>
-          </ul>
-        </div>
-      </footer>
     </div>
   );
 }
