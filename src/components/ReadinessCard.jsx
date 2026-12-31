@@ -10,10 +10,10 @@ export default function ReadinessCard({
   onPrintPdf,
 }) {
   return (
-    <section className="print-section space-y-5 border-b border-[#e4ded2] pb-8 dark:border-[#2b2f36]">
+    <section className="print-section space-y-5 border-b border-[#38240D]/15 pb-8 dark:border-[#FDFBD4]/15">
       <div className="flex flex-wrap items-baseline justify-between gap-4">
         <div className="space-y-1">
-          <div className="font-mono-label text-[11px] font-medium uppercase tracking-widest text-[#727376] dark:text-[#8f9094]">
+          <div className="font-mono-label text-[11px] font-medium uppercase tracking-widest text-[#713600]/75 dark:text-[#FDFBD4]/60">
             01 · Readiness
           </div>
           <div className="flex flex-wrap items-center gap-4">
@@ -21,12 +21,12 @@ export default function ReadinessCard({
               className={`font-mono-label text-4xl font-semibold tracking-tight tabular-nums ${
                 readinessScore >= 75
                   ? 'text-emerald-700 dark:text-emerald-400'
-                  : 'text-[#14161a] dark:text-[#f2eee6]'
+                  : 'text-[#38240D] dark:text-[#FDFBD4]'
               }`}
             >
               {readinessScore}%
             </span>
-            <span className="text-xs text-[#4f5053] dark:text-[#c8c4bc]">
+            <span className="text-xs text-[#713600] dark:text-[#FDFBD4]/85">
               {counts[STATUS.CONFIRMED]} Confirmed · {counts[STATUS.UNCLEAR]} Unclear · {counts[STATUS.MISSING]} Missing
             </span>
           </div>
@@ -36,14 +36,14 @@ export default function ReadinessCard({
           <button
             type="button"
             onClick={onExportMarkdown}
-            className="rounded-sm border border-[#e4ded2] px-2.5 py-1 text-xs font-medium text-[#14161a] transition hover:bg-[#e8e2d6] focus:outline-none focus:ring-2 focus:ring-[#ff5a36] dark:border-[#2b2f36] dark:text-[#f2eee6] dark:hover:bg-[#1c1f25]"
+            className="rounded-sm border border-[#38240D]/15 px-2.5 py-1 text-xs font-medium text-[#38240D] transition hover:bg-[#F5F1C1] focus:outline-none focus:ring-2 focus:ring-[#C05800] dark:border-[#FDFBD4]/15 dark:text-[#FDFBD4] dark:hover:bg-[#472E12]"
           >
             Export .md
           </button>
           <button
             type="button"
             onClick={onPrintPdf}
-            className="rounded-sm border border-[#e4ded2] px-2.5 py-1 text-xs font-medium text-[#14161a] transition hover:bg-[#e8e2d6] focus:outline-none focus:ring-2 focus:ring-[#ff5a36] dark:border-[#2b2f36] dark:text-[#f2eee6] dark:hover:bg-[#1c1f25]"
+            className="rounded-sm border border-[#38240D]/15 px-2.5 py-1 text-xs font-medium text-[#38240D] transition hover:bg-[#F5F1C1] focus:outline-none focus:ring-2 focus:ring-[#C05800] dark:border-[#FDFBD4]/15 dark:text-[#FDFBD4] dark:hover:bg-[#472E12]"
           >
             Print / PDF
           </button>
@@ -52,7 +52,7 @@ export default function ReadinessCard({
 
       {/* Razor-thin 2px progress line */}
       <div
-        className="h-[2px] w-full overflow-hidden bg-[#e4ded2] dark:bg-[#2b2f36]"
+        className="h-[2px] w-full overflow-hidden bg-[#38240D]/15 dark:bg-[#FDFBD4]/15"
         role="progressbar"
         aria-valuenow={readinessScore}
         aria-valuemin={0}
@@ -61,7 +61,7 @@ export default function ReadinessCard({
       >
         <div
           className={`h-full transition-all duration-300 ${
-            readinessScore >= 75 ? 'bg-emerald-600' : 'bg-[#ff5a36]'
+            readinessScore >= 75 ? 'bg-emerald-600' : 'bg-[#C05800]'
           }`}
           style={{ width: `${readinessScore}%` }}
         />
@@ -84,10 +84,10 @@ export default function ReadinessCard({
                 role="tab"
                 aria-selected={isActive}
                 onClick={() => onChangeTab(tab.id)}
-                className={`font-mono-label rounded-sm px-2.5 py-1 text-[11px] font-medium uppercase tracking-wider transition focus:outline-none focus:ring-2 focus:ring-[#ff5a36] ${
+                className={`font-mono-label rounded-sm px-2.5 py-1 text-[11px] font-medium uppercase tracking-wider transition focus:outline-none focus:ring-2 focus:ring-[#C05800] ${
                   isActive
-                    ? 'bg-[#ff5a36] text-white'
-                    : 'text-[#4f5053] hover:bg-[#e8e2d6] hover:text-[#14161a] dark:text-[#c8c4bc] dark:hover:bg-[#1c1f25] dark:hover:text-[#f2eee6]'
+                    ? 'bg-[#C05800] text-[#FDFBD4]'
+                    : 'text-[#713600] hover:bg-[#F5F1C1] hover:text-[#38240D] dark:text-[#FDFBD4]/85 dark:hover:bg-[#472E12] dark:hover:text-[#FDFBD4]'
                 }`}
               >
                 {tab.label}

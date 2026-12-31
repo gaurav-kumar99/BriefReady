@@ -9,13 +9,13 @@ export default function EditableBrief({
   onDeleteLine,
 }) {
   return (
-    <section className="print-section space-y-4 border-b border-[#e4ded2] pb-8 dark:border-[#2b2f36]">
+    <section className="print-section space-y-4 border-b border-[#38240D]/15 pb-8 dark:border-[#FDFBD4]/15">
       <div className="flex flex-wrap items-baseline justify-between gap-3">
         <div>
-          <h2 className="font-mono-label text-[11px] font-medium uppercase tracking-widest text-[#727376] dark:text-[#8f9094]">
+          <h2 className="font-mono-label text-[11px] font-medium uppercase tracking-widest text-[#713600]/75 dark:text-[#FDFBD4]/60">
             04 · Brief
           </h2>
-          <p className="mt-1 text-xs text-[#4f5053] dark:text-[#c8c4bc]">
+          <p className="mt-1 text-xs text-[#713600] dark:text-[#FDFBD4]/85">
             Confirmed points only; unconfirmed fields remain &ldquo;To be confirmed&rdquo;.
           </p>
         </div>
@@ -24,35 +24,35 @@ export default function EditableBrief({
           <button
             type="button"
             onClick={onCopyBrief}
-            className="rounded-sm border border-[#e4ded2] px-2.5 py-1 text-xs font-medium text-[#14161a] transition hover:bg-[#e8e2d6] focus:outline-none focus:ring-2 focus:ring-[#ff5a36] dark:border-[#2b2f36] dark:text-[#f2eee6] dark:hover:bg-[#1c1f25]"
+            className="rounded-sm border border-[#38240D]/15 px-2.5 py-1 text-xs font-medium text-[#38240D] transition hover:bg-[#F5F1C1] focus:outline-none focus:ring-2 focus:ring-[#C05800] dark:border-[#FDFBD4]/15 dark:text-[#FDFBD4] dark:hover:bg-[#472E12]"
           >
             {copiedTarget === 'brief' ? 'Copied!' : 'Copy brief'}
           </button>
           <button
             type="button"
             onClick={onExportMarkdown}
-            className="rounded-sm border border-[#e4ded2] px-2.5 py-1 text-xs font-medium text-[#14161a] transition hover:bg-[#e8e2d6] focus:outline-none focus:ring-2 focus:ring-[#ff5a36] dark:border-[#2b2f36] dark:text-[#f2eee6] dark:hover:bg-[#1c1f25]"
+            className="rounded-sm border border-[#38240D]/15 px-2.5 py-1 text-xs font-medium text-[#38240D] transition hover:bg-[#F5F1C1] focus:outline-none focus:ring-2 focus:ring-[#C05800] dark:border-[#FDFBD4]/15 dark:text-[#FDFBD4] dark:hover:bg-[#472E12]"
           >
             Export .md
           </button>
           <button
             type="button"
             onClick={onPrintPdf}
-            className="rounded-sm border border-[#e4ded2] px-2.5 py-1 text-xs font-medium text-[#14161a] transition hover:bg-[#e8e2d6] focus:outline-none focus:ring-2 focus:ring-[#ff5a36] dark:border-[#2b2f36] dark:text-[#f2eee6] dark:hover:bg-[#1c1f25]"
+            className="rounded-sm border border-[#38240D]/15 px-2.5 py-1 text-xs font-medium text-[#38240D] transition hover:bg-[#F5F1C1] focus:outline-none focus:ring-2 focus:ring-[#C05800] dark:border-[#FDFBD4]/15 dark:text-[#FDFBD4] dark:hover:bg-[#472E12]"
           >
             Print / PDF
           </button>
           <button
             type="button"
             onClick={onAddLine}
-            className="rounded-sm border border-[#ff5a36]/40 px-2.5 py-1 text-xs font-semibold text-[#ff5a36] transition hover:bg-[#ff5a36]/10 focus:outline-none focus:ring-2 focus:ring-[#ff5a36]"
+            className="rounded-sm border border-[#C05800]/50 px-2.5 py-1 text-xs font-semibold text-[#C05800] transition hover:bg-[#C05800]/10 focus:outline-none focus:ring-2 focus:ring-[#C05800]"
           >
             + Add line
           </button>
         </div>
       </div>
 
-      <div className="divide-y divide-[#e4ded2] border-t border-[#e4ded2] dark:divide-[#2b2f36] dark:border-[#2b2f36]">
+      <div className="divide-y divide-[#38240D]/15 border-t border-[#38240D]/15 dark:divide-[#FDFBD4]/15 dark:border-[#FDFBD4]/15">
         {briefLines.map((line) => (
           <div
             key={line.id}
@@ -63,7 +63,7 @@ export default function EditableBrief({
               value={line.category}
               onChange={(e) => onChangeLine(line.id, 'category', e.target.value)}
               aria-label="Brief field category"
-              className="font-mono-label w-full border-0 border-b border-transparent bg-transparent py-1 text-xs font-medium uppercase tracking-wider text-[#4f5053] transition focus:border-[#ff5a36] focus:outline-none sm:w-44 dark:text-[#c8c4bc]"
+              className="font-mono-label w-full border-0 border-b border-transparent bg-transparent py-1 text-xs font-medium uppercase tracking-wider text-[#713600] transition focus:border-[#C05800] focus:outline-none sm:w-44 dark:text-[#FDFBD4]/85"
             />
             <input
               type="text"
@@ -71,22 +71,22 @@ export default function EditableBrief({
               onChange={(e) => onChangeLine(line.id, 'text', e.target.value)}
               placeholder="Enter requirement..."
               aria-label="Brief field value"
-              className={`min-w-0 flex-1 border-0 border-b border-transparent bg-transparent py-1 text-sm transition focus:border-[#ff5a36] focus:outline-none ${
+              className={`min-w-0 flex-1 border-0 border-b border-transparent bg-transparent py-1 text-sm transition placeholder:text-[#713600]/65 focus:border-[#C05800] focus:outline-none dark:placeholder:text-[#FDFBD4]/50 ${
                 line.text === 'To be confirmed'
-                  ? 'italic text-[#727376] dark:text-[#8f9094]'
-                  : 'text-[#14161a] dark:text-[#f2eee6]'
+                  ? 'italic text-[#713600]/75 dark:text-[#FDFBD4]/60'
+                  : 'text-[#38240D] dark:text-[#FDFBD4]'
               }`}
             />
             <div className="flex items-center justify-end gap-3">
               {line.edited && (
-                <span className="font-mono-label text-[10px] font-semibold uppercase tracking-widest text-[#ff5a36]">
+                <span className="font-mono-label text-[10px] font-semibold uppercase tracking-widest text-[#C05800]">
                   EDITED
                 </span>
               )}
               <button
                 type="button"
                 onClick={() => onDeleteLine(line.id)}
-                className="font-mono-label rounded-sm px-2 py-0.5 text-[11px] text-rose-700 transition hover:bg-rose-50 focus:outline-none focus:ring-2 focus:ring-[#ff5a36] dark:text-rose-400 dark:hover:bg-rose-950/50"
+                className="font-mono-label rounded-sm px-2 py-0.5 text-[11px] text-rose-700 transition hover:bg-rose-50 focus:outline-none focus:ring-2 focus:ring-[#C05800] dark:text-rose-400 dark:hover:bg-rose-950/50"
               >
                 Delete
               </button>
@@ -94,7 +94,7 @@ export default function EditableBrief({
           </div>
         ))}
         {briefLines.length === 0 && (
-          <p className="py-3 text-xs italic text-[#727376] dark:text-[#8f9094]">
+          <p className="py-3 text-xs italic text-[#713600]/75 dark:text-[#FDFBD4]/60">
             No lines in the brief. Click &ldquo;+ Add line&rdquo; to add one.
           </p>
         )}

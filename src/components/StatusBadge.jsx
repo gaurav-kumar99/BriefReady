@@ -7,9 +7,9 @@ const EDITORIAL_STATUS_STYLES = {
 };
 
 const EDITORIAL_DOT_STYLES = {
-  [STATUS.CONFIRMED]: 'bg-emerald-600 dark:bg-emerald-400',
+  [STATUS.CONFIRMED]: 'bg-emerald-700 dark:bg-emerald-400',
   [STATUS.UNCLEAR]: 'bg-amber-600 dark:bg-amber-400',
-  [STATUS.MISSING]: 'bg-rose-600 dark:bg-rose-400',
+  [STATUS.MISSING]: 'bg-rose-700 dark:bg-rose-400',
 };
 
 export default function StatusBadge({ label, children, className = '' }) {

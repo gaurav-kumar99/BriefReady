@@ -7,7 +7,7 @@ function HighlightedText({ text, quote }) {
   return (
     <>
       {text.slice(0, match.start)}
-      <mark className="rounded-sm bg-[#ff5a36]/20 px-1 py-0.5 font-medium text-[#14161a] ring-1 ring-[#ff5a36]/50 dark:bg-[#ff5a36]/30 dark:text-[#f2eee6]">
+      <mark className="rounded-sm bg-[#C05800]/20 px-1 py-0.5 font-medium text-[#38240D] ring-1 ring-[#C05800]/50 dark:bg-[#C05800]/40 dark:text-[#FDFBD4]">
         {text.slice(match.start, match.end)}
       </mark>
       {text.slice(match.end)}
@@ -33,10 +33,10 @@ export default function RequestPanel({
   const isNearLimit = requestText.length >= MAX_REQUEST_LENGTH - 200;
 
   return (
-    <div className="no-print min-w-0 space-y-8 lg:sticky lg:top-8 lg:col-span-5 lg:border-r lg:border-[#e4ded2] lg:pr-8 dark:lg:border-[#2b2f36]">
+    <div className="no-print min-w-0 space-y-8 lg:sticky lg:top-8 lg:col-span-5 lg:border-r lg:border-[#38240D]/15 lg:pr-8 dark:lg:border-[#FDFBD4]/15">
       <form onSubmit={onAnalyze} className="space-y-4">
         <div className="flex flex-wrap items-center gap-1.5">
-          <span className="font-mono-label mr-1 text-[11px] uppercase tracking-wider text-[#727376] dark:text-[#8f9094]">
+          <span className="font-mono-label mr-1 text-[11px] uppercase tracking-wider text-[#713600]/75 dark:text-[#FDFBD4]/60">
             Samples:
           </span>
           {SAMPLE_REQUESTS.map((sample) => (
@@ -44,25 +44,25 @@ export default function RequestPanel({
               key={sample.label}
               type="button"
               onClick={() => onSelectSample(sample.text)}
-              className="rounded-sm border border-[#e4ded2] px-2.5 py-1 text-xs font-medium text-[#4f5053] transition hover:border-[#ff5a36]/60 hover:bg-[#e8e2d6] hover:text-[#14161a] focus:outline-none focus:ring-2 focus:ring-[#ff5a36] dark:border-[#2b2f36] dark:text-[#c8c4bc] dark:hover:border-[#ff5a36]/60 dark:hover:bg-[#1c1f25] dark:hover:text-[#f2eee6]"
+              className="rounded-sm border border-[#38240D]/15 px-2.5 py-1 text-xs font-medium text-[#713600] transition hover:border-[#C05800]/60 hover:bg-[#F5F1C1] hover:text-[#38240D] focus:outline-none focus:ring-2 focus:ring-[#C05800] dark:border-[#FDFBD4]/15 dark:text-[#FDFBD4]/85 dark:hover:border-[#C05800]/60 dark:hover:bg-[#472E12] dark:hover:text-[#FDFBD4]"
             >
               {sample.label}
             </button>
           ))}
         </div>
 
-        <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-[#e4ded2] pb-2 dark:border-[#2b2f36]">
+        <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-[#38240D]/15 pb-2 dark:border-[#FDFBD4]/15">
           <label
             htmlFor="project-request"
-            className="font-mono-label text-[11px] font-medium uppercase tracking-widest text-[#4f5053] dark:text-[#c8c4bc]"
+            className="font-mono-label text-[11px] font-medium uppercase tracking-widest text-[#713600] dark:text-[#FDFBD4]/85"
           >
             Original Request
           </label>
           <span
             className={`font-mono-label text-[11px] ${
               isNearLimit
-                ? 'font-semibold text-[#ff5a36]'
-                : 'text-[#727376] dark:text-[#8f9094]'
+                ? 'font-semibold text-[#C05800]'
+                : 'text-[#713600]/75 dark:text-[#FDFBD4]/60'
             }`}
             aria-live="polite"
           >
@@ -77,11 +77,11 @@ export default function RequestPanel({
           value={requestText}
           onChange={(e) => onChangeRequest(e.target.value)}
           placeholder="Paste the client's email, message, or project brief here..."
-          className="w-full resize-y border-0 border-b border-[#e4ded2] bg-transparent px-0 py-2 text-sm leading-relaxed text-[#14161a] placeholder:text-[#727376] transition focus:border-[#ff5a36] focus:outline-none dark:border-[#2b2f36] dark:text-[#f2eee6] dark:placeholder:text-[#8f9094]"
+          className="w-full resize-y border-0 border-b border-[#38240D]/15 bg-transparent px-0 py-2 text-sm leading-relaxed text-[#38240D] placeholder:text-[#713600]/65 transition focus:border-[#C05800] focus:outline-none dark:border-[#FDFBD4]/15 dark:text-[#FDFBD4] dark:placeholder:text-[#FDFBD4]/50"
         />
 
         <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
-          <span className="font-mono-label text-[11px] text-[#727376] dark:text-[#8f9094]">
+          <span className="font-mono-label text-[11px] text-[#713600]/75 dark:text-[#FDFBD4]/60">
             {usedModel ? `MODEL: ${usedModel}` : 'READY'}
           </span>
 
@@ -90,18 +90,18 @@ export default function RequestPanel({
               type="button"
               onClick={onClear}
               disabled={loading || !hasWork}
-              className="rounded-sm border border-[#e4ded2] px-3.5 py-2 text-xs font-medium text-[#4f5053] transition hover:bg-[#e8e2d6] hover:text-[#14161a] disabled:cursor-not-allowed disabled:opacity-40 focus:outline-none focus:ring-2 focus:ring-[#ff5a36] dark:border-[#2b2f36] dark:text-[#c8c4bc] dark:hover:bg-[#1c1f25] dark:hover:text-[#f2eee6]"
+              className="rounded-sm border border-[#38240D]/15 px-3.5 py-2 text-xs font-medium text-[#713600] transition hover:bg-[#F5F1C1] hover:text-[#38240D] disabled:cursor-not-allowed disabled:opacity-40 focus:outline-none focus:ring-2 focus:ring-[#C05800] dark:border-[#FDFBD4]/15 dark:text-[#FDFBD4]/85 dark:hover:bg-[#472E12] dark:hover:text-[#FDFBD4]"
             >
               Clear
             </button>
             <button
               type="submit"
               disabled={loading}
-              className="inline-flex items-center gap-2 rounded-sm bg-[#ff5a36] px-5 py-2 text-xs font-semibold uppercase tracking-wider text-white transition hover:bg-[#e84b29] disabled:cursor-not-allowed disabled:opacity-60 focus:outline-none focus:ring-2 focus:ring-[#ff5a36] focus:ring-offset-2 focus:ring-offset-[#f2eee6] dark:focus:ring-offset-[#14161a]"
+              className="inline-flex items-center gap-2 rounded-sm bg-[#C05800] px-5 py-2 text-xs font-semibold uppercase tracking-wider text-[#FDFBD4] transition hover:bg-[#A64B00] disabled:cursor-not-allowed disabled:opacity-60 focus:outline-none focus:ring-2 focus:ring-[#C05800] focus:ring-offset-2 focus:ring-offset-[#FDFBD4] dark:focus:ring-offset-[#38240D]"
             >
               {loading && (
                 <svg
-                  className="h-3.5 w-3.5 animate-spin text-white"
+                  className="h-3.5 w-3.5 animate-spin text-[#FDFBD4]"
                   xmlns="http://www.w3.org/2000/svg"
                   fill="none"
                   viewBox="0 0 24 24"
@@ -124,7 +124,7 @@ export default function RequestPanel({
       {error && (
         <div
           role="alert"
-          className="border-l-2 border-rose-600 pl-3 text-sm font-medium text-rose-800 dark:border-rose-400 dark:text-rose-300"
+          className="border-l-2 border-rose-700 pl-3 text-sm font-medium text-rose-800 dark:border-rose-400 dark:text-rose-300"
         >
           Error: {error}
         </div>
@@ -134,17 +134,17 @@ export default function RequestPanel({
         <section
           ref={quoteViewerRef}
           aria-label="Highlighted quote in original request"
-          className="space-y-2.5 border-t border-[#e4ded2] pt-6 dark:border-[#2b2f36]"
+          className="space-y-2.5 border-t border-[#38240D]/15 pt-6 dark:border-[#FDFBD4]/15"
         >
           <div className="flex items-center justify-between gap-2">
-            <h2 className="font-mono-label text-[11px] font-medium uppercase tracking-widest text-[#4f5053] dark:text-[#c8c4bc]">
+            <h2 className="font-mono-label text-[11px] font-medium uppercase tracking-widest text-[#713600] dark:text-[#FDFBD4]/85">
               {selectedPoint ? `Quote Highlight · ${selectedPoint.category}` : 'Quote Viewer'}
             </h2>
             {selectedPoint && (
               <button
                 type="button"
                 onClick={onClearHighlight}
-                className="font-mono-label rounded-sm px-2 py-0.5 text-[11px] font-medium text-[#ff5a36] transition hover:bg-[#e8e2d6] focus:outline-none focus:ring-2 focus:ring-[#ff5a36] dark:hover:bg-[#1c1f25]"
+                className="font-mono-label rounded-sm px-2 py-0.5 text-[11px] font-medium text-[#C05800] transition hover:bg-[#F5F1C1] focus:outline-none focus:ring-2 focus:ring-[#C05800] dark:hover:bg-[#472E12]"
               >
                 Clear highlight
               </button>
@@ -153,16 +153,16 @@ export default function RequestPanel({
 
           {selectedPoint ? (
             selectedPoint.quote ? (
-              <p className="whitespace-pre-wrap break-words border-l-2 border-[#ff5a36] pl-3.5 text-sm leading-relaxed text-[#14161a] dark:text-[#f2eee6]">
+              <p className="whitespace-pre-wrap break-words border-l-2 border-[#C05800] pl-3.5 text-sm leading-relaxed text-[#38240D] dark:text-[#FDFBD4]">
                 <HighlightedText text={analyzedRequest} quote={selectedPoint.quote} />
               </p>
             ) : (
-              <p className="text-xs italic text-[#727376] dark:text-[#8f9094]">
+              <p className="text-xs italic text-[#713600]/75 dark:text-[#FDFBD4]/60">
                 No matching verbatim quote in the original request for this point.
               </p>
             )
           ) : (
-            <p className="text-xs text-[#727376] dark:text-[#8f9094]">
+            <p className="text-xs text-[#713600]/75 dark:text-[#FDFBD4]/60">
               Select any point on the right to highlight its exact quote here.
             </p>
           )}

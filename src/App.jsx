@@ -421,7 +421,7 @@ export default function App() {
   const showSection = (section) => activeTab === 'all' || activeTab === section;
 
   return (
-    <div className="print-root min-h-screen overflow-x-hidden bg-[#f2eee6] text-[#14161a] transition-colors duration-200 dark:bg-[#14161a] dark:text-[#f2eee6]">
+    <div className="print-root min-h-screen overflow-x-hidden bg-[#FDFBD4] text-[#38240D] transition-colors duration-200 dark:bg-[#38240D] dark:text-[#FDFBD4]">
       <Header
         theme={theme}
         onToggleTheme={() => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))}
@@ -457,16 +457,16 @@ export default function App() {
 
           <div className="min-w-0 space-y-10 lg:col-span-7 lg:pl-8">
             {points.length === 0 ? (
-              <div className="border-t border-[#e4ded2] py-12 dark:border-[#2b2f36]">
-                <div className="font-mono-label text-[11px] uppercase tracking-widest text-[#727376] dark:text-[#8f9094]">
+              <div className="border-t border-[#38240D]/15 py-12 dark:border-[#FDFBD4]/15">
+                <div className="font-mono-label text-[11px] uppercase tracking-widest text-[#713600]/75 dark:text-[#FDFBD4]/60">
                   00 · Review Desk
                 </div>
-                <h2 className="font-serif-display mt-2 text-2xl text-[#14161a] dark:text-[#f2eee6]">
+                <h2 className="font-serif-display mt-2 text-2xl text-[#38240D] dark:text-[#FDFBD4]">
                   Ready to audit a client request
                 </h2>
-                <p className="mt-2 max-w-lg text-sm leading-relaxed text-[#4f5053] dark:text-[#c8c4bc]">
+                <p className="mt-2 max-w-lg text-sm leading-relaxed text-[#713600] dark:text-[#FDFBD4]/85">
                   Pick a sample or paste a client request on the left and click{' '}
-                  <span className="font-semibold text-[#ff5a36]">Analyze</span> to generate verified points, a deliverables checklist, an editable brief, and ranked client questions.
+                  <span className="font-semibold text-[#C05800]">Analyze</span> to generate verified points, a deliverables checklist, an editable brief, and ranked client questions.
                 </p>
               </div>
             ) : (

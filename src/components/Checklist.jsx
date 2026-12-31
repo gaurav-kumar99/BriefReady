@@ -5,9 +5,9 @@ export default function Checklist({
   onToggleDeliverable,
 }) {
   return (
-    <section className="print-section space-y-4 border-b border-[#e4ded2] pb-8 dark:border-[#2b2f36]">
+    <section className="print-section space-y-4 border-b border-[#38240D]/15 pb-8 dark:border-[#FDFBD4]/15">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h2 className="font-mono-label text-[11px] font-medium uppercase tracking-widest text-[#727376] dark:text-[#8f9094]">
+        <h2 className="font-mono-label text-[11px] font-medium uppercase tracking-widest text-[#713600]/75 dark:text-[#FDFBD4]/60">
           03 · Checklist
         </h2>
         {confirmedDeliverables.length > 0 && (
@@ -18,27 +18,27 @@ export default function Checklist({
       </div>
 
       {confirmedDeliverables.length > 0 ? (
-        <ul className="divide-y divide-[#e4ded2] border-t border-[#e4ded2] dark:divide-[#2b2f36] dark:border-[#2b2f36]">
+        <ul className="divide-y divide-[#38240D]/15 border-t border-[#38240D]/15 dark:divide-[#FDFBD4]/15 dark:border-[#FDFBD4]/15">
           {confirmedDeliverables.map((item) => {
             const key = `deliv-${item.originalIndex}`;
             const checked = Boolean(checkedDeliverables[key]);
             return (
               <li
                 key={key}
-                className="flex items-start gap-3 py-3 transition hover:bg-[#e8e2d6]/60 dark:hover:bg-[#1c1f25]"
+                className="flex items-start gap-3 py-3 transition hover:bg-[#F5F1C1] dark:hover:bg-[#472E12]"
               >
                 <input
                   id={key}
                   type="checkbox"
                   checked={checked}
                   onChange={() => onToggleDeliverable(key)}
-                  className="mt-0.5 h-4 w-4 shrink-0 rounded-none border-[#e4ded2] accent-[#ff5a36] focus:ring-2 focus:ring-[#ff5a36] dark:border-[#2b2f36]"
+                  className="mt-0.5 h-4 w-4 shrink-0 rounded-none border-[#38240D]/15 accent-[#C05800] focus:ring-2 focus:ring-[#C05800] dark:border-[#FDFBD4]/15"
                 />
-                <label htmlFor={key} className="flex-1 cursor-pointer text-sm text-[#4f5053] dark:text-[#c8c4bc]">
-                  <span className="font-semibold text-[#14161a] dark:text-[#f2eee6]">
+                <label htmlFor={key} className="flex-1 cursor-pointer text-sm text-[#713600] dark:text-[#FDFBD4]/85">
+                  <span className="font-semibold text-[#38240D] dark:text-[#FDFBD4]">
                     {item.category}:
                   </span>{' '}
-                  <span className={checked ? 'line-through text-[#727376] dark:text-[#8f9094]' : ''}>
+                  <span className={checked ? 'line-through text-[#713600]/75 dark:text-[#FDFBD4]/60' : ''}>
                     {item.text}
                   </span>
                   {checked && (
@@ -52,7 +52,7 @@ export default function Checklist({
           })}
         </ul>
       ) : (
-        <p className="text-sm italic text-[#727376] dark:text-[#8f9094]">
+        <p className="text-sm italic text-[#713600]/75 dark:text-[#FDFBD4]/60">
           No confirmed deliverables yet.
         </p>
       )}

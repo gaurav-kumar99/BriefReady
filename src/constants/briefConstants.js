@@ -64,7 +64,7 @@ export const PRIORITY_LABELS = {
 export const PRIORITY_STYLES = {
   1: 'bg-rose-50 text-rose-800 border border-rose-200 dark:bg-rose-950/50 dark:text-rose-300 dark:border-rose-800/60',
   2: 'bg-amber-50 text-amber-800 border border-amber-200 dark:bg-amber-950/50 dark:text-amber-300 dark:border-amber-800/60',
-  3: 'bg-[#ebe6dc] text-[#4f5053] border border-[#e4ded2] dark:bg-[#23272e] dark:text-[#c8c4bc] dark:border-[#2b2f36]',
+  3: 'bg-[#F5F1C1] text-[#713600] border border-[#38240D]/15 dark:bg-[#472E12] dark:text-[#FDFBD4]/85 dark:border-[#FDFBD4]/15',
 };
 
 export const CORE_BRIEF_FIELDS = [

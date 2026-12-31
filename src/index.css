@@ -2,12 +2,10 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-  --rote-paper: #f2eee6;
-  --rote-sand: #e4ded2;
-  --rote-ink: #14161a;
-  --rote-ink-muted: #727376;
-  --rote-ink-soft: #4f5053;
-  --rote-accent: #ff5a36;
+  --truffle-espresso: #38240d;
+  --truffle-cocoa: #713600;
+  --truffle-caramel: #c05800;
+  --truffle-cream: #fdfbd4;
 }
 
 body {
