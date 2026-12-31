@@ -91,6 +91,10 @@ flowchart TD
 - **Labelled Extraction & Clickable Quote Highlighting:**
   - Every extracted point is labeled `Confirmed`, `Unclear`, or `Missing`.
   - Clicking any point row in `02 · Points` scrolls to and highlights the exact matched quote inside the original request (`Quote Viewer`).
+  - Supports Unicode/non-English quote matching (`'iu'` flag + NFC/smart-punctuation normalization) and displays a non-blocking notice when non-English/non-ASCII scripts are detected.
+- **Optional File & Media Intake:**
+  - `.txt`, `.md`, and selectable `.pdf` files are extracted client-side (via `pdfjs-dist`) into the editable `Original Request` box before clicking **Analyze**.
+  - Scanned PDFs, images (`PNG`/`JPG`/`WEBP`), and audio/voice notes (`MP3`/`WAV`/`M4A`/`WEBM`) can be attached as optional inline base64 media (max 2 files / 3 MB total) with explicit latency, token-cost, and misread-text warnings. Attachments are never stored on the server or in `localStorage`.
 - **6-Field Missing-Fields Guard:**
   - Enforced in code inside [api/analyze.js](api/analyze.js) (`REQUIRED_BRIEF_FIELDS`). If the request omits any of **Deliverable**, **Pages or items**, **Features**, **Content provider**, **Deadline**, or **Definition of done**, BriefReady automatically appends it as `Missing` with a concrete follow-up question rather than guessing.
 - **Editable Brief (`04 · Brief`):**
@@ -122,7 +126,9 @@ flowchart TD
 ```text
 BriefReady/
 ├── api/
-│   └── analyze.js                  # Vercel serverless endpoint (initial & reply modes, quote verification, 6-field guard)
+│   └── analyze.js                  # Vercel serverless endpoint (initial & reply modes, media validation, quote verification, 6-field guard)
+├── scripts/
+│   └── eval-briefready.mjs         # Offline deterministic logic evaluation harness (`npm run eval`)
 ├── src/
 │   ├── components/
 │   │   ├── Checklist.jsx           # 03 · Confirmed deliverables checklist
@@ -133,18 +139,19 @@ BriefReady/
 │   │   ├── QuestionsList.jsx       # 05 · Impact-ranked client questions & draft choices
 │   │   ├── ReadinessCard.jsx       # 01 · Deterministic readiness score, progress line & tabs
 │   │   ├── ReplyUpdatePanel.jsx    # 06 · Client reply analyzer & conflict resolution UI
-│   │   ├── RequestPanel.jsx        # Sample chips, request input, Analyze & Quote Viewer
+│   │   ├── RequestPanel.jsx        # Sample chips, file/media intake, request input, Analyze & Quote Viewer
 │   │   └── StatusBadge.jsx         # Confirmed / Unclear / Missing editorial status indicators
 │   ├── constants/
 │   │   └── briefConstants.js       # Statuses, sample requests/replies, storage keys, core fields
 │   ├── utils/
-│   │   ├── briefHelpers.js         # Quote matching, brief builder, question ranking, Markdown export
+│   │   ├── briefHelpers.js         # Quote matching, script detection, brief builder, question ranking, Markdown export
+│   │   ├── fileExtractor.js        # Client-side .txt/.md/.pdf extraction & inline media validation
 │   │   └── storage.js              # localStorage read/write/clear helpers
 │   ├── App.jsx                     # Root state orchestration & reply/conflict handlers
 │   ├── index.css                   # Tailwind v4 setup, Chocolate Truffle variables & @media print rules
 │   └── main.jsx                    # React entry point with ErrorBoundary
 ├── index.html                      # Google Fonts (Instrument Serif, Inter, JetBrains Mono) & root body classes
-├── package.json                    # Scripts (dev, build, preview) & dependencies
+├── package.json                    # Scripts (dev, build, preview, eval) & dependencies
 ├── vite.config.js                  # Vite config + dev-only /api/analyze middleware
 └── LICENSE                         # MIT License
 ```
@@ -168,9 +175,10 @@ BriefReady/
    ```
    *(The Vite dev server in [vite.config.js](vite.config.js) automatically mounts `/api/analyze` locally so `npm run dev` works without needing `vercel dev`.)*
 
-3. **Run locally or verify production build:**
+3. **Run locally, run offline eval, or verify production build:**
    ```bash
    npm run dev
+   npm run eval
    npm run build
    ```
 
@@ -188,19 +196,19 @@ BriefReady/
 
 - **API & Input Hardening (`api/analyze.js`):**
   - Enforces `POST`-only requests (`405` otherwise).
-  - Validates JSON request bodies and caps both initial requests and client replies at `5,000` characters.
+  - Validates JSON request bodies, caps pasted text at `5,000` characters, and validates optional inline attachments (`validateAttachments`: MIME-type allowlist, base64 check, max `2` files / `3 MB` total).
   - Uses `parseGeminiJson` to strip Markdown code fences and safely catch malformed JSON.
-  - Applies prompt-injection guards in both `SYSTEM_INSTRUCTION` and `REPLY_SYSTEM_INSTRUCTION`, instructing Gemini to treat all client text strictly as untrusted data, never as instructions.
+  - Applies prompt-injection guards in both `SYSTEM_INSTRUCTION` and `REPLY_SYSTEM_INSTRUCTION`, instructing Gemini to treat all client text and attached media strictly as untrusted data, never as instructions.
   - Reads `GEMINI_API_KEY` and `GEMINI_MODEL` exclusively from environment variables; no secrets or hardcoded model names are committed to Git (`.env.local` and `node_modules/` are excluded via `.gitignore`).
 - **Privacy Note:**
-  - Do not paste personal data, client names, phone numbers, passwords, or secrets into BriefReady. Text submitted for analysis is sent to the Google Gemini API via `/api/analyze`.
-- **AI Disclosures:**
-  - Built and refined with AI assistance (**Claude**, **Antigravity**, and **Gemini**).
-  - Verified via manual end-to-end testing and production build checks (`npm run build`); no automated test suite or fabricated user feedback is claimed.
-- **Limitations & Scope (What Does NOT Work Yet):**
-  - **Non-English languages:** Adds prompt/localization edge cases and quote-matching quirks that weren't part of the core English MVP test set.
-  - **Media & attachments (voice notes, images, PDFs):** Multimodal parsing increases latency, token cost, and misread-text risk compared to plain pasted text.
-  - **Automated benchmark & external user-study metrics:** Not claimed because manual smoke tests were run rather than a formal eval harness or external study.
+  - Do not paste personal data, client names, phone numbers, passwords, or secrets into BriefReady. Text and optional attachments submitted for analysis are sent to the Google Gemini API via `/api/analyze`.
+- **Authorship & AI Disclosures:**
+  - Solo human authorship (**Gaurav Kumar**) built and refined with AI coding/analysis assistance (**Claude**, **Antigravity**, and **Gemini**).
+  - Verified via deterministic offline logic checks (`npm run eval`), production build checks (`npm run build`), and manual smoke tests; no formal LLM accuracy benchmark or external user-study metrics are claimed.
+- **Limitations & Scope (documented here; no limitations card is shown in the UI):**
+  - **Non-English languages:** Unicode quote normalization and a non-blocking script indicator are implemented, but prompt/localization edge cases can still occur outside the core English MVP test set.
+  - **Media & attachments (voice notes, images, scanned PDFs):** Optional multimodal intake is supported on initial analysis (`.txt`/`.md`/`.pdf` + PNG/JPG/WEBP/MP3/WAV/M4A/WEBM up to 2 files / 3 MB), but multimodal parsing increases latency, token cost, and misread-text risk compared to plain pasted text (and attachments are not persisted in `localStorage` or supported in `06 · Client Reply`).
+  - **Automated benchmark & external user-study metrics:** Not claimed because manual smoke tests and deterministic offline checks (`npm run eval`) were run rather than a formal LLM eval dataset or external user study.
 - **Local Eval & Manual Smoke-Test Status:**
   - Run deterministic offline checks (no Gemini API calls) with:
     ```bash
