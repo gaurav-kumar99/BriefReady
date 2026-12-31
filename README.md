@@ -201,5 +201,12 @@ BriefReady/
   - **Non-English languages:** Adds prompt/localization edge cases and quote-matching quirks that weren't part of the core English MVP test set.
   - **Media & attachments (voice notes, images, PDFs):** Multimodal parsing increases latency, token cost, and misread-text risk compared to plain pasted text.
   - **Automated benchmark & external user-study metrics:** Not claimed because manual smoke tests were run rather than a formal eval harness or external study.
+- **Local Eval & Manual Smoke-Test Status:**
+  - Run deterministic offline checks (no Gemini API calls) with:
+    ```bash
+    npm run eval
+    ```
+  - Covers quote verification, Unicode/Devanagari matching, 6-field missing-fields enforcement, request length/method guards, and deterministic readiness scoring.
+  - Latest verification: `npm run eval` and `npm run build` passed locally alongside manual smoke tests (not an external user study or formal accuracy benchmark).
 - **License:**
   - Licensed under the **MIT License** — see [LICENSE](LICENSE).
