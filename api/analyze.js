@@ -3,6 +3,7 @@ import path from 'node:path';
 import { GoogleGenAI } from '@google/genai';
 
 const VALID_LABELS = new Set(['Confirmed', 'Unclear', 'Missing']);
+export const MAX_REQUEST_LENGTH = 5000;
 
 export const REQUIRED_BRIEF_FIELDS = [
   {
@@ -233,6 +234,12 @@ export default async function handler(req, res) {
 
   if (!requestText) {
     return res.status(400).json({ error: 'Please provide a non-empty project request.' });
+  }
+
+  if (requestText.length > MAX_REQUEST_LENGTH) {
+    return res.status(400).json({
+      error: `Project request is too long (${requestText.length} characters). Maximum allowed is ${MAX_REQUEST_LENGTH} characters.`,
+    });
   }
 
   try {
