@@ -10,6 +10,18 @@
   --rote-accent: #ff5a36;
 }
 
+body {
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+}
+
+.font-serif-display {
+  font-family: 'Instrument Serif', Georgia, serif;
+}
+
+.font-mono-label {
+  font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+}
+
 @media print {
   html,
   body,
@@ -25,11 +37,10 @@
     display: none !important;
   }
 
-  .print-card {
+  .print-section {
     background: #ffffff !important;
     color: #000000 !important;
-    border: 1px solid #d1d5db !important;
-    box-shadow: none !important;
+    border-color: #d1d5db !important;
     break-inside: avoid;
   }
 

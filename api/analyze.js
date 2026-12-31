@@ -2,7 +2,13 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { GoogleGenAI } from '@google/genai';
 
-const VALID_LABELS = new Set(['Confirmed', 'Unclear', 'Missing']);
+const STATUS = {
+  CONFIRMED: 'Confirmed',
+  UNCLEAR: 'Unclear',
+  MISSING: 'Missing',
+};
+
+const VALID_LABELS = new Set(Object.values(STATUS));
 export const MAX_REQUEST_LENGTH = 5000;
 
 export const REQUIRED_BRIEF_FIELDS = [
@@ -390,6 +396,33 @@ function parseGeminiJson(rawText) {
   }
 }
 
+function clampPriority(val) {
+  const num = Number(val);
+  return Number.isInteger(num) ? Math.min(3, Math.max(1, num)) : 2;
+}
+
+function parseRequestBody(rawBody) {
+  if (typeof rawBody === 'string') {
+    try {
+      return { ok: true, data: rawBody.trim() ? JSON.parse(rawBody) : {} };
+    } catch {
+      return { ok: false, error: 'Invalid JSON request body.' };
+    }
+  }
+  if (rawBody && typeof rawBody === 'object') {
+    return { ok: true, data: rawBody };
+  }
+  return { ok: true, data: {} };
+}
+
+function sendGeminiError(res, err, fallbackMessage) {
+  const status = err?.status || err?.code;
+  const safeStatus = typeof status === 'number' && status >= 400 && status < 600 ? status : 502;
+  return res.status(safeStatus).json({
+    error: err?.message ? `Gemini API error: ${err.message}` : fallbackMessage,
+  });
+}
+
 export default async function handler(req, res) {
   if (req.method !== 'POST') {
     res.setHeader('Allow', 'POST');
@@ -413,17 +446,12 @@ export default async function handler(req, res) {
     });
   }
 
-  let body = {};
-  if (typeof req.body === 'string') {
-    try {
-      body = req.body.trim() ? JSON.parse(req.body) : {};
-    } catch {
-      return res.status(400).json({ error: 'Invalid JSON request body.' });
-    }
-  } else if (req.body && typeof req.body === 'object') {
-    body = req.body;
+  const parsedBody = parseRequestBody(req.body);
+  if (!parsedBody.ok) {
+    return res.status(400).json({ error: parsedBody.error });
   }
 
+  const body = parsedBody.data;
   const mode = body.mode === 'reply' ? 'reply' : 'initial';
 
   if (mode === 'reply') {
@@ -475,11 +503,7 @@ export default async function handler(req, res) {
       const normalized = normalizeReplyAnalysis(parsed, originalRequest, clientReply);
       return res.status(200).json({ ...normalized, model });
     } catch (err) {
-      const status = err?.status || err?.code;
-      const safeStatus = typeof status === 'number' && status >= 400 && status < 600 ? status : 502;
-      return res.status(safeStatus).json({
-        error: err?.message ? `Gemini API error: ${err.message}` : 'Failed to analyze client reply with Gemini.',
-      });
+      return sendGeminiError(res, err, 'Failed to analyze client reply with Gemini.');
     }
   }
 
@@ -519,10 +543,6 @@ export default async function handler(req, res) {
     const points = normalizePoints(parsed.points, requestText);
     return res.status(200).json({ points, model });
   } catch (err) {
-    const status = err?.status || err?.code;
-    const safeStatus = typeof status === 'number' && status >= 400 && status < 600 ? status : 502;
-    return res.status(safeStatus).json({
-      error: err?.message ? `Gemini API error: ${err.message}` : 'Failed to analyze project request with Gemini.',
-    });
+    return sendGeminiError(res, err, 'Failed to analyze project request with Gemini.');
   }
 }
