@@ -4,6 +4,51 @@ import { GoogleGenAI } from '@google/genai';
 
 const VALID_LABELS = new Set(['Confirmed', 'Unclear', 'Missing']);
 
+export const REQUIRED_BRIEF_FIELDS = [
+  {
+    category: 'Deliverable',
+    aliases: ['deliverable', 'deliverables', 'final output', 'end product'],
+    question: 'What exact deliverable(s) should be handed over (e.g., website, web app, mobile app, design files)?',
+    priority: 1,
+    options: ['Marketing website', 'Web application', 'Mobile app', 'Design prototype'],
+  },
+  {
+    category: 'Pages or items',
+    aliases: ['pages or items', 'pages', 'screens', 'sections', 'items', 'views', 'sitemap'],
+    question: 'Which specific pages, screens, or items need to be included?',
+    priority: 1,
+    options: ['Single landing page', '3-5 core pages', 'Full multi-page site', 'Custom screen list'],
+  },
+  {
+    category: 'Features',
+    aliases: ['features', 'feature', 'functionality', 'capabilities', 'scope'],
+    question: 'What core features or interactive functionality are required?',
+    priority: 1,
+    options: ['Contact form', 'User authentication', 'Payments / checkout', 'CMS / admin panel'],
+  },
+  {
+    category: 'Content provider',
+    aliases: ['content provider', 'content', 'copy', 'copywriting', 'assets', 'images'],
+    question: 'Who will provide the text copy, images, and brand assets?',
+    priority: 2,
+    options: ['Client provides all content', 'Agency writes copy & sources assets', 'Shared / hybrid'],
+  },
+  {
+    category: 'Deadline',
+    aliases: ['deadline', 'timeline', 'due date', 'launch date', 'schedule', 'timeframe'],
+    question: 'What is the target deadline or launch date?',
+    priority: 1,
+    options: ['Within 2 weeks', '1 month', '2-3 months', 'Flexible'],
+  },
+  {
+    category: 'Definition of done',
+    aliases: ['definition of done', 'acceptance criteria', 'success criteria', 'sign-off', 'sign off', 'completion'],
+    question: 'How will we know the project is complete and ready for final sign-off?',
+    priority: 2,
+    options: ['Deployed to production', 'Client UAT sign-off', 'Staging preview approved', 'Source code + docs delivered'],
+  },
+];
+
 /**
  * Loads GEMINI_API_KEY and GEMINI_MODEL from .env.local when running locally
  * outside of Vercel (without overriding already-set environment variables).
@@ -33,28 +78,40 @@ function loadLocalEnv() {
   }
 }
 
-/**
- * Ensures any returned quote is an exact verbatim substring of the original request.
- */
-function verifyExactQuote(requestText, quote, label) {
-  if (label === 'Missing' || typeof quote !== 'string') return '';
-  const trimmed = quote.trim();
-  if (!trimmed) return '';
-  if (requestText.includes(trimmed)) return trimmed;
-
-  const lowerReq = requestText.toLowerCase();
-  const idx = lowerReq.indexOf(trimmed.toLowerCase());
-  if (idx !== -1) {
-    return requestText.slice(idx, idx + trimmed.length);
-  }
-  return '';
+function escapeRegExp(str) {
+  return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
-function normalizePoints(rawPoints, requestText) {
-  if (!Array.isArray(rawPoints)) return [];
+/**
+ * Checks that the quoted words appear in the same order in requestText,
+ * ignoring capital letters and extra spaces. Returns the exact matched
+ * substring from requestText, or "" if not found.
+ */
+export function verifyExactQuote(requestText, quote, label) {
+  if (label === 'Missing' || typeof quote !== 'string' || typeof requestText !== 'string') {
+    return '';
+  }
 
-  return rawPoints.map((item) => {
-    const label = VALID_LABELS.has(item?.label) ? item.label : 'Unclear';
+  const tokens = quote.trim().split(/\s+/).filter(Boolean);
+  if (tokens.length === 0) return '';
+
+  const pattern = new RegExp(tokens.map(escapeRegExp).join('\\s+'), 'i');
+  const match = requestText.match(pattern);
+  return match ? match[0] : '';
+}
+
+function hasFieldCoverage(points, field) {
+  return points.some((point) => {
+    const haystack = `${point.category} ${point.text}`.toLowerCase();
+    return field.aliases.some((alias) => haystack.includes(alias));
+  });
+}
+
+export function normalizePoints(rawPoints, requestText) {
+  const inputPoints = Array.isArray(rawPoints) ? rawPoints : [];
+
+  const normalized = inputPoints.map((item) => {
+    let label = VALID_LABELS.has(item?.label) ? item.label : 'Unclear';
     const rawPriority = Number(item?.priority);
     const priority = Number.isInteger(rawPriority)
       ? Math.min(3, Math.max(1, rawPriority))
@@ -64,22 +121,52 @@ function normalizePoints(rawPoints, requestText) {
       ? item.options.map((o) => String(o).trim()).filter(Boolean)
       : [];
 
+    const verifiedQuote = verifyExactQuote(requestText, item?.quote, label);
+    let question = String(item?.question || '').trim();
+    let quoteUnverified = false;
+
+    if (label === 'Confirmed' && !verifiedQuote) {
+      label = 'Unclear';
+      quoteUnverified = true;
+      question = question
+        ? `Please check this point (quote not found in request): ${question}`
+        : 'Quote could not be verified in the original request — please check this point.';
+    }
+
     return {
       category: String(item?.category || 'General').trim(),
       text: String(item?.text || '').trim(),
       label,
-      quote: verifyExactQuote(requestText, item?.quote, label),
-      question: label === 'Confirmed' ? '' : String(item?.question || '').trim(),
+      quote: verifiedQuote,
+      quoteUnverified,
+      question: label === 'Confirmed' ? '' : question,
       priority,
       options,
     };
   });
+
+  for (const field of REQUIRED_BRIEF_FIELDS) {
+    if (!hasFieldCoverage(normalized, field)) {
+      normalized.push({
+        category: field.category,
+        text: `${field.category} was not mentioned in the request.`,
+        label: 'Missing',
+        quote: '',
+        quoteUnverified: false,
+        question: field.question,
+        priority: field.priority,
+        options: field.options,
+      });
+    }
+  }
+
+  return normalized;
 }
 
 const SYSTEM_INSTRUCTION = `You are BriefReady, a requirements analyst that audits a client's raw project request.
 
 Return a JSON object with a "points" array. Each item must have:
-- category: short topic name (e.g., "Goal", "Target Audience", "Features", "Design", "Timeline", "Budget", "Platform", "Integrations", "Content")
+- category: short topic name (e.g., "Deliverable", "Pages or items", "Features", "Content provider", "Deadline", "Definition of done", "Design", "Budget", "Platform")
 - text: concise summary of the requirement or gap
 - label: exactly one of "Confirmed", "Unclear", or "Missing"
 - quote: exact verbatim substring copied from the client's request. For "Missing" items, quote MUST be "".
@@ -89,8 +176,8 @@ Return a JSON object with a "points" array. Each item must have:
 
 Strict grounding rules:
 1. Never invent requirements, features, budgets, timelines, or constraints that the client did not state.
-2. Every "Confirmed" and "Unclear" point must be directly grounded in the request with an exact verbatim quote copied character-for-character from the request.
-3. Unstated items (such as missing timeline, budget, target users, platform, success criteria, or integrations) MUST be labeled "Missing" with quote set to "".`;
+2. Every "Confirmed" and "Unclear" point must be directly grounded in the request with an exact verbatim quote copied from the request.
+3. Unstated items (such as missing deliverable, pages or items, features, content provider, deadline, or definition of done) MUST be labeled "Missing" with quote set to "".`;
 
 const RESPONSE_SCHEMA = {
   type: 'object',
