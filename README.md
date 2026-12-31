@@ -1,58 +1,201 @@
 # BriefReady
 
-**BriefReady** turns vague, messy client project requests into verified, actionable project briefs. Paste a client email or message, audit what is actually confirmed versus unclear or missing, and produce a clean brief, deliverables checklist, and ranked follow-up questions.
+**BriefReady** turns raw, messy client project requests and follow-up replies into a verified, editable draft brief—without inventing facts. Built for freelancers, agencies, and product leads who need to separate what a client *actually* confirmed from what is still unclear or missing before scoping or quoting work.
 
-## What BriefReady Does
+---
 
-- **Labelled Extraction with Quote Verification:** Extracts requirements labeled `Confirmed`, `Unclear`, or `Missing`, verifying that every `Confirmed` or `Unclear` point maps to a verbatim quote (case- and whitespace-insensitive, same word order) in the original request. Unverified or empty quotes are automatically downgraded to `Unclear` and cannot remain `Confirmed`.
-- **6 Missing-Fields Guard:** Enforces coverage for six core project fields—`Deliverable`, `Pages or items`, `Features`, `Content provider`, `Deadline`, and `Definition of done`—in [api/analyze.js](api/analyze.js) so unstated facts are explicitly flagged as `Missing` instead of guessed.
-- **Clickable Quote Highlight:** Clicking any extracted point scrolls to and highlights its exact matched quote inside the original request.
-- **Editable Brief & Deliverables Checklist:** Generates an editable brief (keeping unconfirmed fields as `"To be confirmed"`) alongside an interactive checklist of confirmed deliverables and a deterministic **Brief Readiness Score**.
-- **Ranked Client Questions:** Ranks `Unclear` and `Missing` items by impact (scope changes, date & effort, look & details) with clickable draft suggestions that help frame client replies without ever auto-confirming unverified items.
-- **Client Reply Conflict Resolution:** Paste a follow-up client reply to detect newly resolved points, conflicts between the original request and the reply (`Keep Original` vs. `Use Client Reply`), and brand-new requirements—each subject to the same quote verification rules.
-- **Persistence & Export:** Saves session state and theme preference in `localStorage` with a `Clear` action that resets session data while preserving Light/Dark mode. Supports **Copy brief**, **Copy questions**, **Export .md**, and clean black-on-white **Print / PDF** output.
-- **Chocolate Truffle Editorial Theme:** Open editorial layout with Light Mode (`#FDFBD4` Warm Cream) and Dark Mode (`#38240D` Deep Espresso) paired with Rich Cocoa (`#713600`) and Burnt Caramel (`#C05800`) accents.
+## 1. Overview & Value Proposition
 
-## Tech Stack
+### What BriefReady Solves
+Client requests often arrive as short, vague emails or chat messages ("make it modern and premium, need it ASAP"). Jumping straight into building or quoting leads to scope creep and missed expectations. BriefReady audits the raw text, grounds every confirmed claim in a verbatim quote from the client's message, flags unstated fundamentals as **Missing**, and produces:
 
-- **Frontend:** React, Vite, Tailwind CSS
-- **Backend:** Vercel serverless function at `api/analyze.js` using `@google/genai`
-- **Persistence:** Browser `localStorage`
+- A verified, quote-backed requirements breakdown
+- A deliverables checklist built strictly from **Confirmed** items
+- An editable project brief where unresolved fields remain `"To be confirmed"`
+- Impact-ranked follow-up questions to send back to the client
+- A follow-up **Client Reply** analyzer that resolves open points and catches contradictions
 
-## Local Setup
+### Design Philosophy
+- **Open Editorial Layout:** Typography-driven two-column workspace (`Instrument Serif`, `Inter`, and `JetBrains Mono`) with hairline dividers instead of boxed SaaS cards or shadow clutter.
+- **Chocolate Truffle Palette:**
+  - **Light Mode (Warm Cream Canvas):** `#FDFBD4` background, `#38240D` Deep Espresso headings, `#713600` Rich Cocoa body text, `#C05800` Burnt Caramel accents, `#F5F1C1` row hover.
+  - **Dark Mode (Deep Espresso Canvas):** `#38240D` background, `#FDFBD4` Warm Cream text, `#472E12` row hover, `#C05800` Burnt Caramel accents.
+- **Zero Friction:** No login, no database, and no server-side storage—everything persists locally in the browser via `localStorage`.
 
-1. Install dependencies:
+---
 
+## 2. Architecture & Visual Flowcharts
+
+### System Architecture
+
+```mermaid
+flowchart LR
+    UI["Browser UI (React + Vite + Tailwind CSS)"]
+    LS["localStorage (briefready_state_v1 & briefready_theme_v1)"]
+    Print["Print / PDF (@media print)"]
+    API["Vercel Serverless Function (/api/analyze)"]
+    Gemini["Google Gemini API (@google/genai)"]
+
+    UI <-->|"Auto-save & Clear"| LS
+    UI -->|"Export .md / Copy / Print"| Print
+    UI -->|"POST JSON (request or reply)"| API
+    API -->|"Structured JSON + Grounding Rules"| Gemini
+    Gemini -->|"Raw JSON Response"| API
+    API -->|"Verified Points / Reply Diff"| UI
+```
+
+### End-to-End Analysis & Quote-Verification Flow
+
+```mermaid
+flowchart TD
+    Input["User pastes client request or picks sample chip"]
+    Val["Client & Server Validation (POST only, <= 5,000 chars)"]
+    Gemini["Gemini API returns structured JSON points"]
+    Parse["parseGeminiJson strips code fences & parses safely"]
+    QuoteCheck["verifyExactQuote (case/whitespace-insensitive, same word order)"]
+    Downgrade{"Confirmed point has valid verbatim quote?"}
+    KeepConf["Keep label: Confirmed"]
+    SetUnclear["Downgrade to Unclear + quoteUnverified: true"]
+    Guard["6 Missing-Fields Guard (appends missing core fields as Missing)"]
+    Render["Render Points, Checklist, Brief, Questions & Readiness Score"]
+
+    Input --> Val --> Gemini --> Parse --> QuoteCheck --> Downgrade
+    Downgrade -->|"Yes"| KeepConf --> Guard
+    Downgrade -->|"No"| SetUnclear --> Guard
+    Guard --> Render
+```
+
+### Client Reply & Conflict Resolution Flow
+
+```mermaid
+flowchart TD
+    Reply["Paste client follow-up reply in 06 Client Reply"]
+    Send["POST /api/analyze (mode: 'reply')"]
+    Reverify["normalizeReplyAnalysis re-verifies every quote against reply & original"]
+    Branch{"Reply item type"}
+    Resolved["Resolved Point (verified -> Confirmed; unverified -> Unclear)"]
+    Conflict["Conflict Detected (Keep Original vs Use Client Reply)"]
+    NewPt["New Point (Add as Confirmed only if verified, or Add as Unclear)"]
+    Sync["Sync points, Editable Brief, Deliverables Checklist & Readiness Score"]
+
+    Reply --> Send --> Reverify --> Branch
+    Branch --> Resolved --> Sync
+    Branch --> Conflict --> Sync
+    Branch --> NewPt --> Sync
+```
+
+---
+
+## 3. Core Features Breakdown
+
+- **Labelled Extraction & Clickable Quote Highlighting:**
+  - Every extracted point is labeled `Confirmed`, `Unclear`, or `Missing`.
+  - Clicking any point row in `02 · Points` scrolls to and highlights the exact matched quote inside the original request (`Quote Viewer`).
+- **6-Field Missing-Fields Guard:**
+  - Enforced in code inside [api/analyze.js](api/analyze.js) (`REQUIRED_BRIEF_FIELDS`). If the request omits any of **Deliverable**, **Pages or items**, **Features**, **Content provider**, **Deadline**, or **Definition of done**, BriefReady automatically appends it as `Missing` with a concrete follow-up question rather than guessing.
+- **Editable Brief (`04 · Brief`):**
+  - Populated from confirmed points while unconfirmed core fields stay `"To be confirmed"`.
+  - Supports editing categories/values inline, adding custom lines (`+ Add line`), deleting lines, and tracking `EDITED` markers.
+- **Deliverables Checklist (`03 · Checklist`):**
+  - Built strictly from `Confirmed` points so unverified assumptions never enter the deliverable list.
+  - Tracks completion progress (`X / Y DONE`) alongside the deterministic **Brief Readiness Score** (`Math.round((confirmedCount / totalCount) * 100)`).
+- **Ranked Client Questions (`05 · Questions`):**
+  - Ranks `Unclear` and `Missing` items by impact tier:
+    1. *Changes what will be built* (scope & deliverables)
+    2. *Date and effort* (timeline, budget, content ownership)
+    3. *Look and details* (visual/secondary preferences)
+  - Includes short *"Why ask"* reasons and clickable draft choice chips (plus *"Something else"*) that help frame client outreach without ever auto-confirming unverified points.
+- **Client Reply Conflict Resolution (`06 · Client Reply`):**
+  - Compares a follow-up reply against the original request and current audit points to surface **Resolved Points**, **Conflicts Detected** (`Keep Original` vs. `Use Client Reply`), and **New Points in Reply**, with an update history log.
+- **Export & Print (`Copy`, `.md`, `Print / PDF`):**
+  - **Copy brief** and **Copy questions** copy live formatted text (including edited lines and draft question suggestions marked as not yet confirmed).
+  - **Export .md** downloads `briefready-brief.md` with readiness score, checklist, brief, and ranked questions.
+  - **Print / PDF** uses `@media print` in [src/index.css](src/index.css) to render a clean black-on-white document while hiding interactive controls.
+- **`localStorage` Persistence & Clean Reset:**
+  - Automatically saves workspace state under `briefready_state_v1` and theme preference under `briefready_theme_v1`.
+  - Clicking **Clear** resets all session data (`briefready_state_v1`) while preserving the user's Light/Dark mode.
+
+---
+
+## 4. Project Structure
+
+```text
+BriefReady/
+├── api/
+│   └── analyze.js                  # Vercel serverless endpoint (initial & reply modes, quote verification, 6-field guard)
+├── src/
+│   ├── components/
+│   │   ├── Checklist.jsx           # 03 · Confirmed deliverables checklist
+│   │   ├── EditableBrief.jsx       # 04 · Inline-editable brief lines & exports
+│   │   ├── ErrorBoundary.jsx       # Graceful UI error recovery
+│   │   ├── Header.jsx              # Editorial header, privacy reminder, theme toggle & Clear
+│   │   ├── PointsList.jsx          # 02 · Labelled points list with quote selection
+│   │   ├── QuestionsList.jsx       # 05 · Impact-ranked client questions & draft choices
+│   │   ├── ReadinessCard.jsx       # 01 · Deterministic readiness score, progress line & tabs
+│   │   ├── ReplyUpdatePanel.jsx    # 06 · Client reply analyzer & conflict resolution UI
+│   │   ├── RequestPanel.jsx        # Sample chips, request input, Analyze & Quote Viewer
+│   │   └── StatusBadge.jsx         # Confirmed / Unclear / Missing editorial status indicators
+│   ├── constants/
+│   │   └── briefConstants.js       # Statuses, sample requests/replies, storage keys, core fields
+│   ├── utils/
+│   │   ├── briefHelpers.js         # Quote matching, brief builder, question ranking, Markdown export
+│   │   └── storage.js              # localStorage read/write/clear helpers
+│   ├── App.jsx                     # Root state orchestration & reply/conflict handlers
+│   ├── index.css                   # Tailwind v4 setup, Chocolate Truffle variables & @media print rules
+│   └── main.jsx                    # React entry point with ErrorBoundary
+├── index.html                      # Google Fonts (Instrument Serif, Inter, JetBrains Mono) & root body classes
+├── package.json                    # Scripts (dev, build, preview) & dependencies
+├── vite.config.js                  # Vite config + dev-only /api/analyze middleware
+└── LICENSE                         # MIT License
+```
+
+---
+
+## 5. Local Setup & Vercel Deployment
+
+### Local Development
+
+1. **Install dependencies:**
    ```bash
    npm install
    ```
 
-2. Create a `.env.local` file in the project root with your Gemini credentials:
-
+2. **Configure environment variables:**
+   Create `.env.local` in the project root (ignored by Git):
    ```env
    GEMINI_API_KEY=your_gemini_api_key_here
    GEMINI_MODEL=gemini-3.5-flash-lite
    ```
+   *(The Vite dev server in [vite.config.js](vite.config.js) automatically mounts `/api/analyze` locally so `npm run dev` works without needing `vercel dev`.)*
 
-3. Run the development server (or build for production):
-
+3. **Run locally or verify production build:**
    ```bash
    npm run dev
-   ```
-
-   ```bash
    npm run build
    ```
 
-## Privacy Note
+### Vercel Deployment
 
-Do not paste personal data, sensitive client information, passwords, or secrets into BriefReady. Submitted project requests and follow-up replies are sent to the Gemini API through `/api/analyze` for analysis.
+1. Import the repository into Vercel (framework preset: **Vite**).
+2. Add the required **Environment Variables** in your Vercel Project Settings:
+   - `GEMINI_API_KEY`
+   - `GEMINI_MODEL` (e.g., `gemini-3.5-flash-lite`)
+3. **Redeploy** after adding or updating environment variables so the serverless function at `api/analyze.js` picks up the new values.
 
-## AI Disclosures
+---
 
-- Built and refined with AI assistance (Claude, Antigravity, and Gemini).
-- Verified through manual testing and production build checks (`npm run build`); no automated test suite or invented user feedback is claimed.
+## 6. Security, Privacy & AI Disclosures
 
-## License
-
-This project is licensed under the MIT License. See [LICENSE](LICENSE) for details.
+- **API & Input Hardening (`api/analyze.js`):**
+  - Enforces `POST`-only requests (`405` otherwise).
+  - Validates JSON request bodies and caps both initial requests and client replies at `5,000` characters.
+  - Uses `parseGeminiJson` to strip Markdown code fences and safely catch malformed JSON.
+  - Applies prompt-injection guards in both `SYSTEM_INSTRUCTION` and `REPLY_SYSTEM_INSTRUCTION`, instructing Gemini to treat all client text strictly as untrusted data, never as instructions.
+  - Reads `GEMINI_API_KEY` and `GEMINI_MODEL` exclusively from environment variables; no secrets or hardcoded model names are committed to Git (`.env.local` and `node_modules/` are excluded via `.gitignore`).
+- **Privacy Note:**
+  - Do not paste personal data, client names, phone numbers, passwords, or secrets into BriefReady. Text submitted for analysis is sent to the Google Gemini API via `/api/analyze`.
+- **AI Disclosures:**
+  - Built and refined with AI assistance (**Claude**, **Antigravity**, and **Gemini**).
+  - Verified via manual end-to-end testing and production build checks (`npm run build`); no automated test suite or fabricated user feedback is claimed.
+- **License:**
+  - Licensed under the **MIT License** — see [LICENSE](LICENSE).
